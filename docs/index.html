@@ -1,0 +1,42 @@
+<!doctype html>
+<html data-pages lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self' wss:; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Nibby · 远程实验室</title>
+<link rel="icon" href="app-icon.png">
+<link rel="stylesheet" href="app.css">
+<script type="module" src="app.mjs"></script>
+<body data-phase="starting">
+  <header><div><img src="app-icon.png" width="34" height="34" alt=""><strong>Nibby</strong><span>远程实验室</span><span id="status" role="status">未连接</span></div></header>
+  <main>
+    <form id="pair" autocomplete="off" hidden>
+      <h1>配对主机</h1>
+      <label for="invite">一次性邀请</label>
+      <input id="invite" type="password" placeholder="粘贴主机邀请" autocomplete="off" required maxlength="8192">
+      <label class="remember"><input id="remember" type="checkbox" autocomplete="off">在此浏览器保存主机地址和凭证</label>
+      <button>开始配对</button>
+      <button id="preview" type="button" hidden>本机模拟配对</button>
+    </form>
+    <section id="confirm" hidden>
+      <h1>等待主机确认</h1>
+      <span>配对码</span><output id="code"></output>
+    </section>
+    <section id="session" hidden>
+      <div class="heading"><h1>模拟 Agent</h1><span id="mode"></span></div>
+      <dl>
+        <div><dt>主机已接收</dt><dd><b id="count">…</b> 条</dd></div>
+        <div><dt>最近同步</dt><dd id="updated">等待同步</dd></div>
+      </dl>
+      <ol id="messages" aria-live="polite"></ol>
+      <form id="composer">
+        <label for="body">测试消息</label>
+        <textarea id="body" rows="4" placeholder="仅限模拟数据" required></textarea>
+        <div><span id="receipt" role="status"></span><button id="send" disabled>发送</button></div>
+      </form>
+    </section>
+    <footer><span id="note" role="alert"></span><button type="button" id="forget" hidden>忘记此主机</button></footer>
+  </main>
+</body>
+</html>

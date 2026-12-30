@@ -1,0 +1,41 @@
+:root {
+  color-scheme:light dark;
+  --space-xs:4px; --space-s:8px; --space-m:12px; --space-l:16px; --space-xl:24px;
+  --text-m:12px; --text-l:14px; --text-xl:16px; --text-2xl:19px; --text-3xl:24px;
+  --radius:6px; --line:light-dark(#e4e4e4,#424542); --muted:light-dark(#666,#b5b5b5);
+  --accent:light-dark(#24764b,#81d6a8); --panel:light-dark(white,#232523);
+  background:var(--panel);color:light-dark(#222,#eee);
+  font:var(--text-l)/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+}
+* {box-sizing:border-box}
+body, h1, dl, dd, ol {margin:0}
+header {border-bottom:1px solid var(--line)}
+header div, main {max-width:640px;margin:auto;padding:var(--space-m) var(--space-l)}
+header div, .heading, #composer div, footer {display:flex;align-items:center;gap:var(--space-s)}
+span,dt {color:var(--muted)}
+strong {font-size:var(--text-xl)}
+#status {margin-left:auto;text-align:right;font-size:var(--text-m)}
+body[data-phase=ready] #status, #code, b {color:var(--accent)}
+main {padding-top:var(--space-xl)}
+h1 {font-size:var(--text-2xl)}
+#pair, #confirm {max-width:380px;margin:10vh auto 0}
+#pair h1, #confirm h1 {margin-bottom:var(--space-xl)}
+input,textarea,button {font:inherit;font-size:var(--text-xl);border-radius:var(--radius);padding:var(--space-s) var(--space-m)}
+input,textarea {display:block;width:100%;background:var(--panel);border:1px solid var(--line);margin:var(--space-s) 0 var(--space-l);resize:vertical}
+:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+button {min-height:44px;min-width:6em;background:#24764b;color:white;border:0;cursor:pointer;flex:none}
+button:disabled {opacity:.52;cursor:default}
+#pair button {width:100%}
+.remember {display:flex;align-items:center;gap:var(--space-s);min-height:44px;margin-bottom:var(--space-s);cursor:pointer}
+#remember {width:1em;height:1em;margin:0;accent-color:var(--accent)}
+#preview {margin-top:var(--space-m);background:var(--panel);color:var(--accent);border:1px solid currentColor}
+#code {display:block;font:600 var(--text-3xl)/2 ui-monospace,monospace}
+.heading, #composer div {justify-content:space-between}
+dl {display:grid;grid-template-columns:1fr 1fr;border-block:1px solid var(--line);padding:var(--space-l) 0;margin:var(--space-l) 0}
+dd {font-variant-numeric:tabular-nums;font-size:var(--text-xl)}
+ol {list-style:none;padding:0;max-height:34dvh;overflow:auto}
+li {overflow-wrap:anywhere;white-space:pre-wrap;margin-bottom:var(--space-l)}
+li span {display:block;font-size:var(--text-m)}
+footer {margin-top:var(--space-l);flex-wrap:wrap}
+#forget {background:none;color:var(--muted);font-size:var(--text-l);padding:0;margin-left:auto}
+#note {color:light-dark(#9a402b,#ffa891)}
