@@ -4,39 +4,127 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self' wss:; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Nibby · 远程实验室</title>
+<title>Nibby · 远程工作区</title>
 <link rel="icon" href="app-icon.png">
 <link rel="stylesheet" href="app.css">
 <script type="module" src="app.mjs"></script>
-<body data-phase="starting">
-  <header><div><img src="app-icon.png" width="34" height="34" alt=""><strong>Nibby</strong><span>远程实验室</span><span id="status" role="status">未连接</span></div></header>
-  <main>
-    <form id="pair" autocomplete="off" hidden>
+<body data-phase="starting" data-view="auth">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="app-icon.png" width="30" height="30" alt="">
+        <strong>Nibby</strong>
+        <span id="subtitle" class="subtitle">远程工作区</span>
+      </div>
+      <div class="topbar-actions">
+        <span id="status" class="status-pill" role="status">未连接</span>
+        <button type="button" id="forget" class="btn-ghost" hidden>忘记主机</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="auth-main" class="auth-main">
+    <form id="pair" class="card" autocomplete="off" hidden>
       <h1>配对主机</h1>
+      <p class="hint">在 Nibby 桌面端「远程访问」中生成一次性邀请，粘贴到下方即可连接已授权的会话。</p>
       <label for="invite">一次性邀请</label>
       <input id="invite" type="password" placeholder="粘贴主机邀请" autocomplete="off" required maxlength="8192">
-      <label class="remember"><input id="remember" type="checkbox" autocomplete="off">在此浏览器保存主机地址和凭证</label>
-      <button>开始配对</button>
-      <button id="preview" type="button" hidden>本机模拟配对</button>
+      <label class="remember">
+        <input id="remember" type="checkbox" autocomplete="off">
+        <span>在此浏览器保存主机地址和凭证</span>
+      </label>
+      <button type="submit" class="btn-primary">开始配对</button>
+      <button id="preview" type="button" class="btn-secondary" hidden>本机模拟配对</button>
     </form>
-    <section id="confirm" hidden>
+
+    <section id="confirm" class="card" hidden>
       <h1>等待主机确认</h1>
-      <span>配对码</span><output id="code"></output>
+      <p class="hint">请在 Nibby 桌面端核对配对码，并勾选要授权给当前浏览器的会话。</p>
+      <span class="label">配对码</span>
+      <output id="code"></output>
     </section>
-    <section id="session" hidden>
-      <div class="heading"><h1>模拟 Agent</h1><span id="mode"></span></div>
-      <dl>
+
+    <section id="connecting" class="card" hidden>
+      <h1>正在连接主机</h1>
+      <p class="hint">正在通过安全隧道连接 Nibby 桌面端，请稍候…</p>
+    </section>
+
+    <section id="lab" class="card" hidden>
+      <div class="heading">
+        <h1>模拟 Agent</h1>
+        <span id="lab-mode" class="badge"></span>
+      </div>
+      <dl class="lab-stats">
         <div><dt>主机已接收</dt><dd><b id="count">…</b> 条</dd></div>
         <div><dt>最近同步</dt><dd id="updated">等待同步</dd></div>
       </dl>
-      <ol id="messages" aria-live="polite"></ol>
-      <form id="composer">
-        <label for="body">测试消息</label>
-        <textarea id="body" rows="4" placeholder="仅限模拟数据" required></textarea>
-        <div><span id="receipt" role="status"></span><button id="send" disabled>发送</button></div>
+      <ol id="lab-messages" class="lab-messages" aria-live="polite"></ol>
+      <form id="lab-composer">
+        <label for="lab-body">测试消息</label>
+        <textarea id="lab-body" rows="3" placeholder="仅限模拟数据" required></textarea>
+        <div class="composer-bar">
+          <span id="lab-receipt" role="status"></span>
+          <button id="lab-send" type="submit" class="btn-primary" disabled>发送</button>
+        </div>
       </form>
     </section>
-    <footer><span id="note" role="alert"></span><button type="button" id="forget" hidden>忘记此主机</button></footer>
+
+    <p id="note" class="note" role="alert"></p>
   </main>
+
+  <section id="workspace" class="workspace" hidden>
+    <nav class="tabbar" aria-label="已授权会话">
+      <div id="tabs" class="tabs" role="tablist"></div>
+    </nav>
+
+    <div id="empty-sessions" class="empty-state" hidden>
+      <h2>暂无可展示的会话</h2>
+      <p>仅会显示在 Nibby 桌面端配对审批时已授权且仍在关注中的会话。</p>
+      <p id="empty-sync" class="muted"></p>
+    </div>
+
+    <div id="session-pane" class="session-pane" role="tabpanel" hidden>
+      <div class="session-header">
+        <div class="session-title-group">
+          <h1 id="session-title"></h1>
+          <div class="session-meta">
+            <span id="session-agent" class="badge"></span>
+            <span id="session-kind" class="badge"></span>
+            <span id="session-connection" class="badge badge-subtle"></span>
+            <span id="session-project" class="project-name"></span>
+            <span id="session-readonly" class="badge badge-warn" hidden>只读</span>
+          </div>
+        </div>
+        <div class="session-tools">
+          <span id="sync-time" class="sync-time"></span>
+          <button type="button" id="refresh" class="btn-ghost btn-sm">刷新</button>
+        </div>
+      </div>
+
+      <div id="stream-wrap" class="stream-wrap">
+        <div id="older-wrap" class="older-wrap" hidden>
+          <button type="button" id="load-older" class="btn-secondary btn-sm">加载更早消息</button>
+        </div>
+        <div id="stream-state" class="stream-state" hidden></div>
+        <ol id="messages" class="messages" aria-live="polite"></ol>
+        <button type="button" id="jump-latest" class="jump-latest" hidden>回到底部 ↓</button>
+      </div>
+
+      <form id="composer" class="composer">
+        <div id="composer-notice" class="composer-notice" hidden></div>
+        <textarea id="body" rows="3" placeholder="输入回复消息…" aria-label="回复消息"></textarea>
+        <div class="composer-bar">
+          <div class="composer-status">
+            <span id="receipt" class="receipt" role="status"></span>
+            <span id="bytes" class="bytes" hidden></span>
+          </div>
+          <div class="composer-actions">
+            <span class="shortcut-hint">⌘/Ctrl + Enter 发送</span>
+            <button id="send" type="submit" class="btn-primary" disabled>发送</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
 </body>
 </html>
